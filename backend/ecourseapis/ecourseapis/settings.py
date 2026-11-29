@@ -42,7 +42,9 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'courses.apps.CoursesConfig',
     'ckeditor',
-    'ckeditor_uploader'
+    'ckeditor_uploader',
+    'rest_framework',
+    'drf_yasg',
 ]
 
 MIDDLEWARE = [
@@ -139,3 +141,10 @@ MAILERS = {
         'BACKEND': 'django.core.mail.backends.console.EmailBackend',
     },
 }
+
+import cloudinary.api
+cloudinary.config(
+  	cloud_name = "dyjdromdd",
+  	api_key = "637151337155997",
+  	api_secret = "Ypv7wLEEZSdtey5II_Rv1DJXsm0"
+)

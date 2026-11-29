@@ -1,6 +1,9 @@
 from ckeditor_uploader.widgets import CKEditorUploadingWidget
 from django.contrib import admin
 from django import forms
+from django.db.models import Count
+from django.template.response import TemplateResponse
+from django.urls import path
 from django.utils.safestring import mark_safe
 
 from courses.models import Category, Course, Lesson, Tag
@@ -32,7 +35,23 @@ class LessonForm(forms.ModelForm):
 class LessonAdmin(BaseAdmin):
     form = LessonForm
 
+class MyAdminSite(admin.AdminSite):
+    site_header = 'eCourseApp'
 
+    def get_urls(self):
+        return [
+            path('stats/', self.stats_view)
+        ] + super().get_urls()
+
+    def stats_view(self, request):
+        stats = Category.objects.annotate(count=Count('course__id')).values('id','name','count')
+
+        return TemplateResponse(request, 'admin/stats.html', {
+            'stats': stats
+        })
+
+
+admin_site = MyAdminSite()
 
 admin.site.register(Category)
 admin.site.register(Course,CourseAdmin)
