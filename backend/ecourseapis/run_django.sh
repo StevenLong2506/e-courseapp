@@ -9,7 +9,7 @@
 #export DJANGO_SUPERUSER_EMAIL=admin@example.com
 #export DJANGO_SUPERUSER_PASSWORD=Admin@123
 
-python manage.py createsuperuser --no-input || echo "SuperUser đã tồn tại!"
+#python manage.py createsuperuser --no-input || echo "SuperUser đã tồn tại!"
 
 echo "=== Chèn dữ liệu mẫu ==="
 python manage.py shell  <<EOF
@@ -97,5 +97,5 @@ Comment.objects.create(lesson=l1, user=u1, content='Thanks for sharing')
 
 EOF
 
-echo "=== Chạy server Django ==="
-python manage.py runserver
+#echo "=== Chạy server Django ==="
+#python manage.py runserver

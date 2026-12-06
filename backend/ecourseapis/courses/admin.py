@@ -53,8 +53,8 @@ class MyAdminSite(admin.AdminSite):
 
 admin_site = MyAdminSite()
 
-admin.site.register(Category)
-admin.site.register(Course,CourseAdmin)
-admin.site.register(Lesson, LessonAdmin)
-admin.site.register(Tag)
+admin_site.register(Category)
+admin_site.register(Course,CourseAdmin)
+admin_site.register(Lesson, LessonAdmin)
+admin_site.register(Tag)
 
