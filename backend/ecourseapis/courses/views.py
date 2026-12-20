@@ -3,7 +3,7 @@ from rest_framework.decorators import action
 from rest_framework.response import Response
 
 from courses import serializers, paginators
-from courses.models import Category, Course, Lesson, User
+from courses.models import Category, Course, Lesson, User, Like
 
 
 class CategoryViewSet(viewsets.ViewSet, generics.ListAPIView):
@@ -29,11 +29,11 @@ class LessonViewSet(viewsets.ViewSet, generics.RetrieveAPIView):
     serializer_class = serializers.LessonDetailSerializer
 
     def get_permissions(self):
-        if self.action in ['get_comment'] and self.request.method.__eq__('POST'):
+        if self.action in ['get_comment', 'like'] and self.request.method.__eq__('POST'):
             return [permissions.IsAuthenticated]
         return [permissions.AllowAny()]
 
-    @action(methods=['get','post'], url_path='comments', detail=True)
+    @action(methods=['get', 'post'], url_path='comments', detail=True)
     def get_comments(self, request, pk):
         if request.method.__eq__('POST'):
             s = serializers.CommentSerializer(data={
@@ -53,7 +53,14 @@ class LessonViewSet(viewsets.ViewSet, generics.RetrieveAPIView):
             return p.get_paginated_response(serializer.data)
         return Response(serializers.CommentSerializer(comments, many=True).data)
 
-
+    @action(methods=['post'], url_path='like', detail=True)
+    def like(self, request, pk):
+        li, created = Like.objects.get_or_created(lesson_id=pk, user_id=request.user.pk)
+        if not created:
+            li.active = not li.active
+        li.save()
+        return Response(serializers.LessonDetailSerializer(self.get_object(), context={'request': request}).data,
+                        status.HTTP_200_OK)
 
 
 class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
@@ -61,7 +68,8 @@ class UserViewSet(viewsets.ViewSet, generics.CreateAPIView):
     serializer_class = serializers.CreateUserSerializer
     parser_classes = [parsers.MultiPartParser]
 
-    @action(methods=['get','patch'], url_path='current-user', detail=False, permission_classes=[permissions.IsAuthenticated])
+    @action(methods=['get', 'patch'], url_path='current-user', detail=False,
+            permission_classes=[permissions.IsAuthenticated])
     def get_current_user(self, request):
         user = request.user
         if request.method.__eq__("PATCH"):

@@ -1,15 +1,12 @@
-#echo "=== cài đặt thư viện từ requirements.txt ==="
-#pip install -r requirements.txt
+echo "=== Thực thi migrate cơ sở dữ liệu ==="
+python manage.py migrate
 
-#echo "=== Thực thi migrate cơ sở dữ liệu ==="
-#python manage.py migrate
-#
-#echo "=== Tạo superuser ==="
-#export DJANGO_SUPERUSER_USERNAME=admin
-#export DJANGO_SUPERUSER_EMAIL=admin@example.com
-#export DJANGO_SUPERUSER_PASSWORD=Admin@123
+echo "=== Tạo superuser ==="
+export DJANGO_SUPERUSER_USERNAME=admin
+export DJANGO_SUPERUSER_EMAIL=admin@example.com
+export DJANGO_SUPERUSER_PASSWORD=Admin@123
 
-#python manage.py createsuperuser --no-input || echo "SuperUser đã tồn tại!"
+python manage.py createsuperuser --no-input || echo "SuperUser đã tồn tại!"
 
 echo "=== Chèn dữ liệu mẫu ==="
 python manage.py shell  <<EOF
@@ -97,5 +94,5 @@ Comment.objects.create(lesson=l1, user=u1, content='Thanks for sharing')
 
 EOF
 
-#echo "=== Chạy server Django ==="
-#python manage.py runserver
+echo "=== Chạy server Django ==="
+python manage.py runserver

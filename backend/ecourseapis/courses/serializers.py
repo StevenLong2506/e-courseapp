@@ -15,6 +15,12 @@ class CourseSerializer(serializers.ModelSerializer):
         model = Course
         fields = ['id', 'subject', 'image', 'created_at', 'updated_at', 'category_id']
 
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        if instance.image:
+            data['image'] = instance.image.url
+        return data
+
 
 class TagSerializer(serializers.ModelSerializer):
     class Meta:
@@ -27,11 +33,7 @@ class LessonSerializer(serializers.ModelSerializer):
         model = Lesson
         fields = ['id', 'subject', 'image', 'created_at', 'updated_at']
 
-    def to_representation(self, instance):
-        data = super().to_representation(instance)
-        if instance.image:
-            data['image'] = instance.image.url
-        return data
+
 
 
 class LessonDetailSerializer(LessonSerializer):
@@ -42,6 +44,10 @@ class LessonDetailSerializer(LessonSerializer):
     def to_representation(self, instance):
         data = super().to_representation(instance)
         data['tags'] = TagSerializer(instance.tags, many=True).data
+
+        request = self.context.get('request')
+        if request and request.user and request.user.is_authenticated:
+            data['liked'] = instance.like_set.filter(active=True).exists()
         return data
 
 
