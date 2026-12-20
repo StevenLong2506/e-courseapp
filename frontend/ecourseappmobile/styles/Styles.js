@@ -2,33 +2,28 @@ import { StyleSheet } from "react-native";
 
 
 export default StyleSheet.create({
-    subject: {
-        fontSize:30,
-        color:'red'
-    },
     container: {
-        flex:1,
-        alignItems:'center',
-        justifyContent:'center'
+        flex: 1,
+        justifyContent: 'center',
+        // alignItems: 'center',
     },
     row: {
-        flexWrap:'wrap',
-        flexDirection:'row',
+        flexDirection: 'row', 
+        flexWrap: 'wrap'
     },
-    margin5: {
-        margin:5,
+    subject: {
+        fontSize: 30,
+        color: 'blue'
     },
-    boxImage:{
-        width:100,
-        height:100,
-        borderRadius:50,
+    margin: {
+        margin: 5
     },
-    boxCourses:{
-        borderColor: 'black',
-        borderWidth:2,
-        borderStyle:'solid',
-        borderRadius:10,
-        marginTop:5,
-        padding:10,
+    padding: {
+        padding: 10
     },
+    box: {
+        width: 80,
+        height: 80,
+        borderRadius: 10
+    }
 });

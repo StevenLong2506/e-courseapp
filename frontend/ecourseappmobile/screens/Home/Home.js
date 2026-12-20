@@ -1,70 +1,101 @@
-import { FlatList, Image, Text, View } from "react-native";
+import { FlatList, Image, StatusBar, Text, TouchableOpacity, View } from "react-native";
 import Styles from "../../styles/Styles";
 import { useEffect, useState } from "react";
-import Apis, { endpoints } from "../../config/Apis";
-import { Chip, List } from "react-native-paper";
+import { Chip, List, Searchbar } from "react-native-paper";
 import MySpinner from "../../components/MySpinner";
-
+import Apis, { endpoints } from "../../config/Apis";
+import { useNavigation } from "@react-navigation/native";
 
 const Home = () => {
-    const [cates, setCates] = useState([]);
+    const [categories, setCategories] = useState([]);
     const [courses, setCourses] = useState([]);
     const [loading, setLoading] = useState(false);
+    const [q, setQ] = useState();
+    const [cateId, setCateId] = useState();
+    const [page, setPage] = useState(1);
+    const nav = useNavigation();
+    const loadCategories = async () => {
+        let res = await Apis.get(endpoints['categories']);
+        setCategories(res.data);
+    };
 
-    const loadCates = async () => {
-        try {
-            setLoading(true);
-            const res = await Apis.get(endpoints['categories']);
-            setCates(res.data);
-        }
-        catch (e) {
-            console.error(e);
-        }
-        finally {
-            setLoading(false);
-        }
-
-    }
     const loadCourses = async () => {
         try {
             setLoading(true);
-            const res = await Apis.get(endpoints['courses']);
-            setCourses(res.data.results);
-        }
-        catch (e) {
-            console.error(e);
-        }
-        finally {
+
+            let url = `${endpoints['courses']}?page=${page}`;
+            if (q) {
+                url = `${url}&q=${q}`;
+            }
+            if (cateId) {
+                url = `${url}&category_id=${cateId}`;
+            }
+
+            let res = await Apis.get(url);
+            if (res.data.next === null) {
+                setPage(0);
+            }
+            if (page === 1)
+                setCourses(res.data.results);
+            else if (page > 1)
+                setCourses([...courses, ...res.data.results]);
+        } catch (ex) {
+            console.error(ex);
+        } finally {
             setLoading(false);
         }
     }
+
     useEffect(() => {
-        loadCates();
-        loadCourses();
-    }, [])
+        loadCategories();
+    }, []);
+    // debounce
+    useEffect(() => {
+        let timer = setTimeout(() => {
+            if (page > 0)
+                loadCourses();
+        }, 500);
+
+        return () => clearTimeout(timer);
+    }, [q, cateId, page]);
+
+    useEffect(() => {
+        setPage(1);
+    }, [q, cateId]);
+
+    const loadMore = () => {
+        if (page > 0 && !loading)
+            setPage(page + 1);
+    }
 
     return (
         <View style={Styles.container}>
-            <Text style={Styles.subject}>Danh mục:</Text>
+
             <View style={Styles.row}>
-                {cates.map(c => <Chip style={Styles.margin5} key={c.id}>{c.name}</Chip>)}
+                <TouchableOpacity onPress={() => setCateId(null)}>
+                    <Chip style={Styles.margin}>Tất cả</Chip>
+                </TouchableOpacity>
+
+                {categories.map(c => <TouchableOpacity key={`cate${c.id}`} onPress={() => setCateId(c.id)}>
+                    <Chip style={Styles.margin}>{c.name}</Chip>
+                </TouchableOpacity>)}
             </View>
 
-            <Text style={Styles.subject}>Khóa học:</Text>
-            <FlatList ListFooterComponent={loading && <MySpinner/>} style={Styles.row} data={courses}
-                renderItem={({ item }) =>
-                    <List.Item style={Styles.boxCourses} title={item.subject} description={item.created_at} left={props => <Image style={Styles.boxImage} source={{ uri: item.image }} />} />
-                } />
+            <Searchbar placeholder="Tìm khóa học..." value={q} onChangeText={setQ} />
 
-
+            <FlatList style={Styles.padding} ListFooterComponent={loading && <MySpinner />}
+                onEndReached={loadMore}
+                data={courses} 
+                renderItem={({ item }) => 
+                <List.Item key={`product${item.id}`}
+                    title={item.subject}
+                    description={item.created_date}
+                    left={props => <TouchableOpacity onPress={() => nav.navigate('lesson',{'courseId': item.id})}><Image style={Styles.box} source={{ uri: item.image }} /></TouchableOpacity>}
+                />}
+            />
         </View>
 
     );
-
-
-
-
-
 }
 
 export default Home;
